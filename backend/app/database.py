@@ -79,3 +79,24 @@ def save_receipt(
             ),
         )
         connection.commit()
+
+
+def get_receipt(receipt_id: str, database_path: str | Path = DEFAULT_DATABASE_PATH) -> dict[str, Any] | None:
+    """Fetch one receipt record by its UUID."""
+    with sqlite3.connect(database_path, timeout=10) as connection:
+        connection.row_factory = sqlite3.Row
+        row = connection.execute("SELECT * FROM receipts WHERE receipt_id = ?", (receipt_id,)).fetchone()
+    if row is None:
+        return None
+    result = dict(row)
+    for key in ("receipt_json", "validation_json", "ocr_json"):
+        result[key.removesuffix("_json")] = json.loads(result.pop(key))
+    return result
+
+
+def delete_receipt(receipt_id: str, database_path: str | Path = DEFAULT_DATABASE_PATH) -> bool:
+    """Delete one stored receipt record."""
+    with sqlite3.connect(database_path, timeout=10) as connection:
+        cursor = connection.execute("DELETE FROM receipts WHERE receipt_id = ?", (receipt_id,))
+        connection.commit()
+    return cursor.rowcount > 0
