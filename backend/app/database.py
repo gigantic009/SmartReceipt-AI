@@ -5,6 +5,7 @@ data in a public repository. Production deployment requires authentication,
 authorization, retention controls, and encrypted storage.
 """
 import json
+import os
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
@@ -12,7 +13,7 @@ from typing import Any
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_DATABASE_PATH = Path(__import__("os").environ.get("RECEIPT_DB_PATH", str(Path(__import__("os").environ.get("RECEIPT_STORAGE_DIR", str(PROJECT_ROOT / "backend")) / "receipts.sqlite3")))
+DEFAULT_DATABASE_PATH = Path(os.environ.get("RECEIPT_DB_PATH", str(Path(os.environ.get("RECEIPT_STORAGE_DIR", str(PROJECT_ROOT / "backend")) / "receipts.sqlite3")))
 
 
 def initialize_database(database_path: str | Path = DEFAULT_DATABASE_PATH) -> None:
