@@ -13,7 +13,8 @@ from typing import Any
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_DATABASE_PATH = Path(os.environ.get("RECEIPT_DB_PATH", str(Path(os.environ.get("RECEIPT_STORAGE_DIR", str(PROJECT_ROOT / "backend")) / "receipts.sqlite3"))))
+STORAGE_BASE = Path(os.environ.get("RECEIPT_STORAGE_DIR", str(PROJECT_ROOT / "backend")))
+DEFAULT_DATABASE_PATH = Path(os.environ.get("RECEIPT_DB_PATH", str(STORAGE_BASE / "receipts.sqlite3")))
 
 
 def initialize_database(database_path: str | Path = DEFAULT_DATABASE_PATH) -> None:
