@@ -1,4 +1,5 @@
 from pathlib import Path
+import os
 import uuid
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
@@ -16,7 +17,7 @@ from backend.app.ocr_engine import extract_text, extract_text_with_confidence
 from backend.app.receipt_parser import parse_receipt, validate_parsed_receipt
 
 
-STORAGE_DIR = Path(__import__("os").environ.get("RECEIPT_STORAGE_DIR", str(Path(__file__).resolve().parents[2] / "backend")))
+STORAGE_DIR = Path(os.environ.get("RECEIPT_STORAGE_DIR", str(Path(__file__).resolve().parents[2] / "backend")))
 UPLOAD_DIR = STORAGE_DIR / "uploads"
 OCR_READY_DIR = STORAGE_DIR / "ocr_ready"
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
