@@ -16,9 +16,9 @@ from backend.app.ocr_engine import extract_text, extract_text_with_confidence
 from backend.app.receipt_parser import parse_receipt, validate_parsed_receipt
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-UPLOAD_DIR = PROJECT_ROOT / "backend" / "uploads"
-OCR_READY_DIR = PROJECT_ROOT / "backend" / "ocr_ready"
+STORAGE_DIR = Path(__import__("os").environ.get("RECEIPT_STORAGE_DIR", str(Path(__file__).resolve().parents[2] / "backend")))
+UPLOAD_DIR = STORAGE_DIR / "uploads"
+OCR_READY_DIR = STORAGE_DIR / "ocr_ready"
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 ALLOWED_FORMATS = {
     "JPEG": {".jpg", ".jpeg"},
