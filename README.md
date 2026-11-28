@@ -1,6 +1,17 @@
 # SmartReceipt AI
 
+> **Deployment:** Railway  
+> **Live API:** https://smartreceipt-ai-production.up.railway.app  
+> **Health endpoint:** https://smartreceipt-ai-production.up.railway.app/health
+
 An AI-powered receipt scanner that extracts structured information from receipt images using OCR, normalizes financial data, and validates transactions.
+
+## Deployment
+
+SmartReceipt AI has been deployed on Railway. The API deployment and its health endpoint were checked successfully. Full receipt-upload, OCR processing and database-persistence end-to-end behavior on the hosted instance has not been completely verified.
+
+- **Live API:** https://smartreceipt-ai-production.up.railway.app
+- **Health check:** https://smartreceipt-ai-production.up.railway.app/health
 
 ## Current MVP features
 
