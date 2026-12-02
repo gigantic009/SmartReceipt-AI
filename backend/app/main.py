@@ -125,6 +125,44 @@ dropZone.addEventListener("dragleave",()=>dropZone.classList.remove("drag"));
 dropZone.addEventListener("drop",e=>{e.preventDefault();dropZone.classList.remove("drag");acceptFile(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0])});
 clearBtn.addEventListener("click",resetSelection);
 scanBtn.addEventListener("click",async()=>{if(!selectedFile)return;scanBtn.disabled=true;statusBox.textContent="Uploading and processing…";errBox.classList.add("hidden");try{const fd=new FormData();fd.append("file",selectedFile);const response=await fetch("/upload-receipt",{method:"POST",body:fd});const result=await response.json();if(!response.ok)throw new Error(result.detail||"Processing failed");renderResult(result);statusBox.textContent="Scan complete"}catch(error){showError(error.message||"Upload failed");statusBox.textContent="Upload failed"}finally{scanBtn.disabled=!selectedFile}});
-function renderResult(d){document.getElementById("empty").classList.add("hidden");document.getElementById("result").classList.remove("hidden");document.getElementById("badge").innerHTML='<p><span class="pill '+(d.status==="success"?"good":"warn")+'">'+d.status+'</span> · Confidence '+(d.ocr.average_confidence??"—")+'%</p>';const keys=["bill_number","issue_date","guest_name","subtotal","cgst","sgst","igst","total","advance","final_payment","amount_paid","balance","round_off"];document.getElementById("fields").innerHTML=keys.map(k=>'<div class="field"><small>'+k.replaceAll("_"," ")+'</small><b>'+(d.receipt[k]??"—")+'</b></div>').join("");document.getElementById("ocr").textContent=d.ocr_text;document.getElementById("validation").textContent=JSON.stringify(d.validation,null,2);const links=[["Download all (ZIP)",d.downloads.bundle],["JSON",d.downloads.json],["CSV",d.downloads.csv],["Original image",d.downloads.original],["Processed image",d.downloads.processed]];document.getElementById("downloads").innerHTML=links.map(([label,url])=>'<a class="btn secondary" download href="'+url+'">'+label+'</a>').join("");document.getElementById("processedCard").classList.remove("hidden");document.getElementById("processed").src=d.downloads.processed;document.getElementById("del").onclick=async()=>{if(!confirm("Delete receipt and stored files?"))return;const response=await fetch("/receipts/"+d.receipt_id,{method:"DELETE"});if(response.ok){document.getElementById("result").classList.add("hidden");document.getElementById("empty").classList.remove("hidden");document.getElementById("processedCard").classList.add("hidden");statusBox.textContent="Receipt deleted."}else showError("Deletion failed.")}}
+function renderResult(d){
+ const get=id=>document.getElementById(id);
+ get("empty").classList.add("hidden");
+ get("result").classList.remove("hidden");
+ const badge=document.createElement("p");
+ const status=document.createElement("span");
+ status.className="pill "+(d.status==="success"?"good":"warn");
+ status.textContent=String(d.status||"unknown");
+ badge.append(status,document.createTextNode(" · Confidence "+String(d.ocr?.average_confidence??"—")+"%"));
+ get("badge").replaceChildren(badge);
+ const keys=["bill_number","issue_date","guest_name","subtotal","cgst","sgst","igst","total","advance","final_payment","amount_paid","balance","round_off"];
+ const fieldNodes=keys.map(key=>{
+  const field=document.createElement("div");field.className="field";
+  const label=document.createElement("small");label.textContent=key.replaceAll("_"," ");
+  const value=document.createElement("b");value.textContent=String(d.receipt?.[key]??"—");
+  field.append(label,value);return field;
+ });
+ get("fields").replaceChildren(...fieldNodes);
+ get("ocr").textContent=String(d.ocr_text||"");
+ get("validation").textContent=JSON.stringify(d.validation,null,2);
+ const links=[["Download all (ZIP)",d.downloads.bundle],["JSON",d.downloads.json],["CSV",d.downloads.csv],["Original image",d.downloads.original],["Processed image",d.downloads.processed]];
+ const linkNodes=links.map(([label,url])=>{
+  const link=document.createElement("a");link.className="btn secondary";link.download=true;
+  link.textContent=label;
+  if(typeof url==="string" && url.startsWith("/receipts/")) link.href=url;
+  return link;
+ });
+ get("downloads").replaceChildren(...linkNodes);
+ get("processedCard").classList.remove("hidden");
+ get("processed").src=d.downloads.processed;
+ get("del").onclick=async()=>{
+  if(!confirm("Delete receipt and stored files?"))return;
+  const response=await fetch("/receipts/"+encodeURIComponent(d.receipt_id),{method:"DELETE",credentials:"same-origin"});
+  if(response.ok){
+   get("result").classList.add("hidden");get("empty").classList.remove("hidden");
+   get("processedCard").classList.add("hidden");statusBox.textContent="Receipt deleted.";
+  }else showError("Deletion failed.");
+ };
+}
 })();
 </script></body></html>"""
