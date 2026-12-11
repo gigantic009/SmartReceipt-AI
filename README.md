@@ -135,3 +135,13 @@ requirements.txt
 ## Privacy and security
 
 Do not commit real receipts, personal data, API keys, local database files, or environment secrets. Generated upload, preprocessing, and database directories are excluded by `.gitignore`. The current local SQLite database is not encrypted and must not be used for sensitive production data. Before deployment, add authentication, per-user authorization, retention/deletion controls, encrypted storage, and secure backups.
+
+
+## Privacy and security controls
+
+- `/privacy` serves a deployment-aware privacy notice describing the receipt data flow, retention and operator responsibilities.
+- Receipt upload and `/receipts/*` responses are marked private/no-store to reduce browser and intermediary caching of sensitive receipt details.
+- Responses include baseline anti-sniffing, framing, referrer and permissions policy headers.
+- The existing `DELETE /receipts/{receipt_id}` route removes the database record and its original/processed image files. Backups and hosting-level retention remain operator responsibilities.
+
+This remains a portfolio project. Do not upload real sensitive receipts to a public demo until authentication, per-user authorization, retention, backup deletion and deployment security are reviewed.
