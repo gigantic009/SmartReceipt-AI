@@ -34,4 +34,4 @@ jobs:
       pull-requests: read
     steps:
       - name: Review dependencies for known vulnerabilities
-        uses: actions/dependency-review-action@v4
+        uses: actions/dependency-review-action@v5
