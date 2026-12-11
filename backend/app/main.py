@@ -26,6 +26,38 @@ def csv_text(rec):
  out=io.StringIO(); w=csv.writer(out); w.writerow(["field","value"]); w.writerow(["receipt_id",rec["receipt_id"]]);w.writerow(["status",rec["status"]]);w.writerow(["created_at",rec["created_at"]])
  for k,v in rec["receipt"].items(): w.writerow([k,json.dumps(v,ensure_ascii=False) if isinstance(v,(dict,list)) else v])
  w.writerow(["ocr_text",rec["ocr_text"]]);w.writerow(["validation",json.dumps(rec["validation"],ensure_ascii=False)]);return out.getvalue()
+
+
+@app.middleware("http")
+async def privacy_security_headers(request, call_next):
+    """Security headers and cache controls for receipt data and exports."""
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    response.headers.setdefault("Content-Security-Policy", "default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'")
+    if request.url.path.startswith("/receipts/") or request.url.path == "/upload-receipt":
+        response.headers["Cache-Control"] = "no-store, private"
+        response.headers["Pragma"] = "no-cache"
+    return response
+
+
+@app.get("/privacy", response_class=HTMLResponse)
+def privacy_notice():
+    """A product-specific transparency notice; update it when providers/data flows change."""
+    return HTMLResponse(content="""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SmartReceipt AI — Privacy Notice</title></head><body>
+<main><h1>SmartReceipt AI Privacy Notice</h1>
+<p>SmartReceipt AI accepts receipt images to perform image preprocessing and OCR, then stores the original and processed image, OCR text, extracted fields, validation results and processing metadata in its configured storage and SQLite database.</p>
+<h2>Purpose and minimization</h2><p>Receipt information is processed only to provide scanning, extraction, validation and download features. Avoid uploading receipts containing information not needed for this task.</p>
+<h2>External processing</h2><p>The current application uses its configured OCR and hosting environment. Operators must disclose any added third-party OCR, AI, analytics or storage provider, including what data it receives and its retention terms.</p>
+<h2>Retention and deletion</h2><p>Records remain in configured storage until deleted by the receipt deletion feature or by an operator's documented retention process. The DELETE /receipts/{receipt_id} endpoint removes the stored record and associated image files. Backups and hosting-level copies may have separate retention periods.</p>
+<h2>Security and limitations</h2><p>Receipt contents may contain personal or financial information. This application is a portfolio project and is not a certified financial or privacy product. Do not upload sensitive real receipts to a public demo. OCR results can be incorrect and require human review.</p>
+<h2>Contact</h2><p>For privacy questions, contact the operator responsible for the deployment.</p>
+<p>This notice is informational and must be reviewed for the actual deployment and applicable law. It is not legal advice or a compliance certification.</p><p><a href="/">Return to app</a></p></main></body></html>""")
+
 @app.get("/",response_class=HTMLResponse)
 def home(): return HTML
 @app.get("/health")
