@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: smartreceipt-ai
+    runtime: docker
+    plan: starter
+    region: singapore
+    repo: https://github.com/gigantic009/SmartReceipt-AI
+    branch: modernize/smartreceipt-document-intelligence
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: SMARTRECEIPT_DB_PATH
+        value: /var/data/smartreceipt.sqlite
+      - key: SMARTRECEIPT_UPLOAD_DIR
+        value: /var/data/uploads
+      - key: SMARTRECEIPT_OCR_READY_DIR
+        value: /var/data/ocr_ready
+    disk:
+      name: smartreceipt-data
+      mountPath: /var/data
+      sizeGB: 1
